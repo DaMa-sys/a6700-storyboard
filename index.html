@@ -1141,7 +1141,8 @@
           <span class="brand-title">Storyboard &amp; Guida sul Campo</span>
         </div>
         <div class="header-actions">
-          <button class="btn-pill accent" id="btnOpenImport" title="Importa JSON">+ Importa JSON</button>
+          <button class="btn-pill" id="btnHeaderSync" title="Sincronizza su GitHub Cloud">☁️ Sync</button>
+          <button class="btn-pill accent" id="btnOpenImport" title="Importa JSON">+ Importa</button>
         </div>
       </div>
 
@@ -1248,6 +1249,32 @@
 
     <!-- TAB 3: POST & EXPORT -->
     <section id="tab-post" class="tab-panel">
+      <div class="card" id="cloudSyncCard">
+        <div class="section-title">
+          <span>☁️ Cloud Sync GitHub (Gratis)</span>
+          <span class="tag" id="cloudStatusBadge">Non configurato</span>
+        </div>
+        <p style="font-size:13px;color:var(--text-dim);margin:0 0 10px;">
+          Salva e sincronizza tutti gli storyboard, le spunte e le note su <strong>DaMa-sys/a6700-storyboard</strong> (<code>storyboards.json</code>). Il token resta salvato solo sul tuo dispositivo.
+        </p>
+        <div class="form-field">
+          <label for="ghTokenInput">GitHub Token (permesso <code>repo</code> — inserisci 1 volta)</label>
+          <div style="display:flex;gap:6px;">
+            <input id="ghTokenInput" type="password" class="form-input" placeholder="ghp_..." autocomplete="off" spellcheck="false" style="flex:1;">
+            <button class="btn-icon" id="btnToggleToken" type="button" title="Mostra/nascondi token" style="height:40px;width:40px;">👁</button>
+          </div>
+        </div>
+        <label style="display:flex;align-items:center;gap:9px;font-size:13px;color:var(--text-dim);margin:8px 0 12px;cursor:pointer;">
+          <input type="checkbox" id="ghAutoSaveCheck" style="width:18px;height:18px;accent-color:var(--sony);">
+          <span>Salvataggio automatico su GitHub dopo ogni modifica</span>
+        </label>
+        <div class="btn-row" style="margin-bottom:4px;">
+          <button class="btn-block primary" id="btnCloudPush">☁️ Salva su GitHub</button>
+          <button class="btn-block green" id="btnCloudPull">🔄 Ricarica Cloud</button>
+        </div>
+        <div id="cloudLastSync" style="font-size:11.5px;color:var(--text-muted);font-family:var(--mono);margin-top:6px;"></div>
+      </div>
+
       <div class="card">
         <div class="section-title"><span>Esporta Progetto &amp; Note sul Campo</span></div>
         <p style="font-size:13px;color:var(--text-dim);margin:0 0 12px;">
@@ -1401,6 +1428,10 @@
       'use strict';
 
       const STORAGE_KEY = 'a6700_storyboard_v1';
+      const CLOUD_KEY = 'a6700_gh_sync_v1';
+      const GH_REPO = 'DaMa-sys/a6700-storyboard';
+      const GH_FILE = 'storyboards.json';
+      const GH_BRANCH = 'main';
 
       const DEFAULT_CHECKLIST = [
         { id: 'c1', text: 'Scheda Lexar Silver Pro 64GB UHS-II V60 formattata in camera', sub: 'Codec: XAVC S / HS 4K 10-bit 4:2:2 (NO XAVC S-I All-Intra)', done: false },
@@ -1548,6 +1579,8 @@
       let state = {
         projects: [],
         activeProjectId: null,
+        updatedAt: null,
+        dirty: false,
         activeTab: 'storyboard',
         lensFilter: 'Tutti',
         expandedScenes: {},
@@ -1555,7 +1588,35 @@
         gridMonitors: {}
       };
 
+      let cloudCfg = {
+        token: '',
+        autoSave: true,
+        lastSync: null
+      };
+
+      let autoSaveTimer = null;
+      let isSyncing = false;
+
+      function loadCloudCfg() {
+        try {
+          const raw = localStorage.getItem(CLOUD_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            cloudCfg.token = String(parsed.token || '');
+            cloudCfg.autoSave = parsed.autoSave !== false;
+            cloudCfg.lastSync = parsed.lastSync || null;
+          }
+        } catch (e) {}
+      }
+
+      function saveCloudCfg() {
+        try {
+          localStorage.setItem(CLOUD_KEY, JSON.stringify(cloudCfg));
+        } catch (e) {}
+      }
+
       function loadState() {
+        loadCloudCfg();
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
           if (raw) {
@@ -1563,6 +1624,8 @@
             if (parsed && Array.isArray(parsed.projects) && parsed.projects.length > 0) {
               state.projects = parsed.projects;
               state.activeProjectId = parsed.activeProjectId || parsed.projects[0].id;
+              state.updatedAt = parsed.updatedAt || null;
+              state.dirty = !!parsed.dirty;
               if (!state.projects.some(p => p.id === state.activeProjectId)) {
                 state.activeProjectId = state.projects[0].id;
               }
@@ -1575,18 +1638,33 @@
         const def = createDefaultProject();
         state.projects = [def];
         state.activeProjectId = def.id;
+        state.updatedAt = null;
+        state.dirty = false;
         state.expandedScenes[def.scenes[0].id] = true;
-        saveState();
+        saveState(true);
       }
 
-      function saveState() {
+      function saveState(skipCloud) {
+        if (!skipCloud) {
+          state.updatedAt = new Date().toISOString();
+          state.dirty = true;
+        }
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify({
             projects: state.projects,
-            activeProjectId: state.activeProjectId
+            activeProjectId: state.activeProjectId,
+            updatedAt: state.updatedAt,
+            dirty: state.dirty
           }));
         } catch (e) {
           showToast('Spazio LocalStorage esaurito');
+        }
+        updateCloudUI();
+        if (!skipCloud && cloudCfg.token && cloudCfg.autoSave) {
+          clearTimeout(autoSaveTimer);
+          autoSaveTimer = setTimeout(() => {
+            pushToGitHub(true);
+          }, 2200);
         }
       }
 
@@ -2452,9 +2530,231 @@ TEMA DELLO STORYBOARD CHE VOGLIO GIRARE: [SCRIVI QUI IL TUO TEMA / LOCATION]`;
         showToast('Progetto predefinito ripristinato');
       });
 
+      // ================= GITHUB CLOUD SYNC =================
+      function utf8ToBase64(str) {
+        const bytes = new TextEncoder().encode(str);
+        let bin = '';
+        for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+        return btoa(bin);
+      }
+
+      function base64ToUtf8(b64) {
+        const bin = atob(b64.replace(/\s/g, ''));
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        return new TextDecoder().decode(bytes);
+      }
+
+      function updateCloudUI() {
+        const badge = document.getElementById('cloudStatusBadge');
+        const headerBtn = document.getElementById('btnHeaderSync');
+        const lastEl = document.getElementById('cloudLastSync');
+        const tokInput = document.getElementById('ghTokenInput');
+        const autoCheck = document.getElementById('ghAutoSaveCheck');
+
+        if (tokInput && document.activeElement !== tokInput) tokInput.value = cloudCfg.token;
+        if (autoCheck) autoCheck.checked = cloudCfg.autoSave;
+
+        if (isSyncing) {
+          if (badge) { badge.textContent = 'Sincronizzazione...'; badge.style.color = '#7dd3fc'; }
+          if (headerBtn) headerBtn.textContent = '☁️ ...';
+          return;
+        }
+
+        if (!cloudCfg.token) {
+          if (badge) { badge.textContent = 'Sola lettura (inserisci token)'; badge.style.color = '#ffe066'; }
+          if (headerBtn) { headerBtn.textContent = '☁️ Sync'; headerBtn.style.borderColor = ''; }
+        } else if (state.dirty) {
+          if (badge) { badge.textContent = 'Modifiche da salvare'; badge.style.color = '#ff9f5a'; }
+          if (headerBtn) { headerBtn.textContent = '☁️ Salva●'; headerBtn.style.borderColor = 'rgba(255,106,0,0.6)'; }
+        } else {
+          if (badge) { badge.textContent = '✓ Sincronizzato'; badge.style.color = '#30d158'; }
+          if (headerBtn) { headerBtn.textContent = '☁️ ✓'; headerBtn.style.borderColor = 'rgba(48,209,88,0.5)'; }
+        }
+
+        if (lastEl) {
+          if (cloudCfg.lastSync) {
+            const d = new Date(cloudCfg.lastSync);
+            lastEl.textContent = 'Ultimo sync: ' + d.toLocaleString('it-IT');
+          } else {
+            lastEl.textContent = 'Nessun sync effettuato su questo dispositivo.';
+          }
+        }
+      }
+
+      async function pushToGitHub(silent) {
+        if (!cloudCfg.token) {
+          if (!silent) showToast('Inserisci prima il GitHub Token in Post & Export');
+          return false;
+        }
+        if (isSyncing) return false;
+        isSyncing = true;
+        updateCloudUI();
+
+        try {
+          const apiUrl = `https://api.github.com/repos/${GH_REPO}/contents/${GH_FILE}`;
+          const headers = {
+            'Authorization': `Bearer ${cloudCfg.token}`,
+            'Accept': 'application/vnd.github+json'
+          };
+
+          // Get current SHA if file exists
+          let sha = null;
+          const getRes = await fetch(`${apiUrl}?ref=${GH_BRANCH}&t=${Date.now()}`, { headers });
+          if (getRes.ok) {
+            const meta = await getRes.json();
+            sha = meta.sha;
+          } else if (getRes.status !== 404) {
+            throw new Error(`Errore lettura GitHub (${getRes.status})`);
+          }
+
+          const nowIso = new Date().toISOString();
+          const payload = {
+            version: 1,
+            updatedAt: nowIso,
+            activeProjectId: state.activeProjectId,
+            projects: state.projects
+          };
+
+          const body = {
+            message: `Sync storyboard dal campo (${new Date().toLocaleString('it-IT')})`,
+            content: utf8ToBase64(JSON.stringify(payload, null, 2)),
+            branch: GH_BRANCH
+          };
+          if (sha) body.sha = sha;
+
+          const putRes = await fetch(apiUrl, {
+            method: 'PUT',
+            headers: { ...headers, 'Content-Type': 'application/json' },
+            body: JSON.stringify(body)
+          });
+
+          if (!putRes.ok) {
+            const errData = await putRes.json().catch(() => ({}));
+            throw new Error(errData.message || `HTTP ${putRes.status}`);
+          }
+
+          state.updatedAt = nowIso;
+          state.dirty = false;
+          cloudCfg.lastSync = nowIso;
+          saveCloudCfg();
+          saveState(true);
+          if (!silent) showToast('☁️ Salvato su GitHub!');
+          return true;
+        } catch (err) {
+          if (!silent) showToast('Errore sync GitHub: ' + err.message);
+          return false;
+        } finally {
+          isSyncing = false;
+          updateCloudUI();
+        }
+      }
+
+      async function pullFromGitHub(silent) {
+        if (isSyncing) return false;
+        isSyncing = true;
+        updateCloudUI();
+
+        try {
+          let data = null;
+          if (cloudCfg.token) {
+            const apiUrl = `https://api.github.com/repos/${GH_REPO}/contents/${GH_FILE}?ref=${GH_BRANCH}&t=${Date.now()}`;
+            const res = await fetch(apiUrl, {
+              headers: {
+                'Authorization': `Bearer ${cloudCfg.token}`,
+                'Accept': 'application/vnd.github+json'
+              }
+            });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const json = await res.json();
+            data = JSON.parse(base64ToUtf8(json.content));
+          } else {
+            const res = await fetch(`./${GH_FILE}?t=${Date.now()}`);
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            data = await res.json();
+          }
+
+          if (!data || !Array.isArray(data.projects) || data.projects.length === 0) {
+            throw new Error('File cloud vuoto o non valido');
+          }
+
+          // On silent startup check, only overwrite if cloud is newer and no unsaved local changes
+          if (silent) {
+            const cloudTs = data.updatedAt ? Date.parse(data.updatedAt) : 0;
+            const localTs = state.updatedAt ? Date.parse(state.updatedAt) : 0;
+            if (state.dirty || (localTs > 0 && cloudTs <= localTs)) {
+              isSyncing = false;
+              updateCloudUI();
+              return false;
+            }
+          }
+
+          state.projects = data.projects;
+          state.activeProjectId = data.activeProjectId && data.projects.some(p => p.id === data.activeProjectId)
+            ? data.activeProjectId
+            : data.projects[0].id;
+          state.updatedAt = data.updatedAt || new Date().toISOString();
+          state.dirty = false;
+          cloudCfg.lastSync = new Date().toISOString();
+          saveCloudCfg();
+          saveState(true);
+          renderAll();
+          if (!silent) showToast('🔄 Storyboard ricaricati da GitHub!');
+          return true;
+        } catch (err) {
+          if (!silent) showToast('Errore caricamento cloud: ' + err.message);
+          return false;
+        } finally {
+          isSyncing = false;
+          updateCloudUI();
+        }
+      }
+
+      function switchToTab(tab) {
+        state.activeTab = tab;
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'tab-' + tab));
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      // Cloud Sync Events
+      document.getElementById('btnHeaderSync').addEventListener('click', () => {
+        if (cloudCfg.token) {
+          pushToGitHub(false);
+        } else {
+          switchToTab('post');
+          showToast('Inserisci il token GitHub per salvare nel cloud');
+        }
+      });
+
+      document.getElementById('ghTokenInput').addEventListener('input', (e) => {
+        cloudCfg.token = e.target.value.trim();
+        saveCloudCfg();
+        updateCloudUI();
+      });
+
+      document.getElementById('btnToggleToken').addEventListener('click', () => {
+        const inp = document.getElementById('ghTokenInput');
+        inp.type = inp.type === 'password' ? 'text' : 'password';
+      });
+
+      document.getElementById('ghAutoSaveCheck').addEventListener('change', (e) => {
+        cloudCfg.autoSave = e.target.checked;
+        saveCloudCfg();
+        showToast(cloudCfg.autoSave ? 'Salvataggio automatico attivo' : 'Salvataggio manuale');
+      });
+
+      document.getElementById('btnCloudPush').addEventListener('click', () => pushToGitHub(false));
+      document.getElementById('btnCloudPull').addEventListener('click', () => {
+        if (state.dirty && !confirm('Hai modifiche locali non salvate. Sovrascrivere con la versione su GitHub?')) return;
+        pullFromGitHub(false);
+      });
+
       // Init
       loadState();
       renderAll();
+      updateCloudUI();
+      pullFromGitHub(true);
     })();
   </script>
 </body>
