@@ -1,21 +1,228 @@
 {
   "version": 1,
-  "updatedAt": "2026-11-28T18:40:00.000Z",
-  "activeProjectId": "proj_default_corredo",
+  "updatedAt": "2026-11-28T18:48:43.854Z",
+  "activeProjectId": "proj_1795891692904",
   "projects": [
+    {
+      "id": "proj_1795891692904",
+      "title": "Un Pomeriggio con Te (4 Anni)",
+      "subtitle": "Corto emozionale tra casa, strada e parchetto con Sony α6700",
+      "createdAt": "2026-11-28T18:48:12.904Z",
+      "checklist": [
+        {
+          "id": "c1",
+          "text": "Scheda Lexar Silver Pro 64GB UHS-II V60 formattata in camera",
+          "sub": "Codec: XAVC S / HS 4K 10-bit 4:2:2 (NO XAVC S-I All-Intra)",
+          "done": false
+        },
+        {
+          "id": "c2",
+          "text": "Profilo Colore impostato: PP8 (S-Log3 ISO 800) o PP11 (S-Cinetone)",
+          "sub": "Bilanciamento bianchi manuale (es. 5600K) — no Auto WB",
+          "done": false
+        },
+        {
+          "id": "c3",
+          "text": "Zebre attive (94+ per S-Log3 / 100+ per S-Cinetone)",
+          "sub": "Gamma Display Assist ON se giri in S-Log3",
+          "done": false
+        },
+        {
+          "id": "c4",
+          "text": "Filtro K&F Concept Nano-Xcel 52mm ND2-32 montato su Sigma 30mm",
+          "sub": "Verifica regola 180°: 1/50s (25p) o 1/100s (50p) a f/1.4",
+          "done": false
+        },
+        {
+          "id": "c5",
+          "text": "Compensazione Focus Breathing ON (per Sony 16-50mm II)",
+          "sub": "SteadyShot Active pronto per riprese a mano libera",
+          "done": false
+        },
+        {
+          "id": "c6",
+          "text": "Setup Helios 44M: Peaking Rosso/Giallo + Magnifier + IBIS 58mm",
+          "sub": "Ricorda di passare SteadyShot su Manuale 58mm quando monti l'M42",
+          "done": false
+        },
+        {
+          "id": "c7",
+          "text": "Batteria NP-FZ100 carica + pulizia lenti & filtro ND",
+          "sub": "Modalità Aereo ON per risparmiare batteria sul campo",
+          "done": false
+        }
+      ],
+      "scenes": [
+        {
+          "id": "imp_1795891692904_0",
+          "title": "1. Preparativi a Casa (Dettaglio & Sguardo)",
+          "lens": "Sigma 30mm + ND",
+          "anim_type": "rack_focus",
+          "format": "4K 25p",
+          "shutter": "1/50",
+          "aperture": "F1.4",
+          "iso": "800",
+          "meter": "+0.7",
+          "profile": "PP8 S-Log3",
+          "nd": "Nessuno (interno)",
+          "stabilization": "STD",
+          "focus": "Touch Track",
+          "focal": "30mm",
+          "action": "Camera ad altezza bambino (circa 90 cm). Parti a fuoco sulle scarpe o sullo zainetto in primo piano vicino alla porta di casa, poi tocca sullo schermo il suo viso mentre si prepara ad uscire.",
+          "tip": "In interni togli il filtro ND dal Sigma 30mm per sfruttare tutta la luce della finestra a f/1.4 e imposta la Velocità transizione AF su 3 o 4 per un cambio fuoco morbido.",
+          "done": false,
+          "notes": ""
+        },
+        {
+          "id": "imp_1795891692904_1",
+          "title": "2. Uscita in Strada (Camminata Dietro/Fianco)",
+          "lens": "16-50mm II",
+          "anim_type": "dolly_in",
+          "format": "4K 25p",
+          "shutter": "1/50",
+          "aperture": "F4.0",
+          "iso": "800",
+          "meter": "+0.7",
+          "profile": "PP8 S-Log3",
+          "nd": "Nessuno",
+          "stabilization": "ACTIVE",
+          "focus": "AF-C Eye-AF",
+          "focal": "16mm",
+          "action": "Abbassati al livello dei suoi occhi e cammina accanto o leggermente dietro a lui lungo il marciapiede verso il parco, lasciando entrare la luce pomeridiana della strada.",
+          "tip": "Tieni la camera bassa tenendola per il corpo e lo schermo ribaltato verso l'alto: la stabilizzazione ACTIVE a 16mm assorbe i passi senza bisogno di gimbal.",
+          "done": false,
+          "notes": ""
+        },
+        {
+          "id": "imp_1795891692904_2",
+          "title": "3. Corsa Verso il Parchetto (Tracking Dinamico)",
+          "lens": "Sigma 30mm + ND",
+          "anim_type": "eye_af_track",
+          "format": "4K 25p",
+          "shutter": "1/50",
+          "aperture": "F1.4",
+          "iso": "800",
+          "meter": "+0.7",
+          "profile": "PP8 S-Log3",
+          "nd": "K&F ND2-32 (~4 stop)",
+          "stabilization": "ACTIVE",
+          "focus": "AF-C Eye-AF",
+          "focal": "30mm",
+          "action": "Indietreggia camminando piano mentre tuo figlio corre o cammina veloce verso di te all'ingresso del parco, mantenendolo al centro con lo sfondo completamente sfocato.",
+          "tip": "Imposta Riconoscimento Soggetto su 'Umano' con priorità occhi: anche se corre o gira la testa, l'Eye-AF della A6700 resta incollato al viso.",
+          "done": false,
+          "notes": ""
+        },
+        {
+          "id": "imp_1795891692904_3",
+          "title": "4. Gioco sullo Scivolo o Altalena (Slow Motion)",
+          "lens": "Sigma 30mm + ND",
+          "anim_type": "slow_mo",
+          "format": "4K 50p",
+          "shutter": "1/100",
+          "aperture": "F1.8",
+          "iso": "800",
+          "meter": "+0.7",
+          "profile": "PP8 S-Log3",
+          "nd": "K&F ND2-32 (~3 stop)",
+          "stabilization": "STD",
+          "focus": "AF-C Eye-AF",
+          "focal": "30mm",
+          "action": "Riprendi l'apice del movimento sull'altalena, il salto finale dallo scivolo o le foglie lanciate in aria, da conformare poi al 50% di velocità in montaggio.",
+          "tip": "Passando da 25p a 50p raddoppia l'otturatore a 1/100s e apri di 1 stop la ghiera del filtro ND (controllando le zebre a 94+).",
+          "done": false,
+          "notes": ""
+        },
+        {
+          "id": "imp_1795891692904_4",
+          "title": "5. Ritratto Emozionale Tra gli Alberi (Bokeh Vintage)",
+          "lens": "Helios 44M",
+          "anim_type": "swirly_bokeh",
+          "format": "4K 25p",
+          "shutter": "1/50",
+          "aperture": "F2.0",
+          "iso": "800",
+          "meter": "+0.7",
+          "profile": "PP8 S-Log3",
+          "nd": "Nessuno (ombra alberi)",
+          "stabilization": "IBIS 58mm",
+          "focus": "MF Peaking",
+          "focal": "58mm",
+          "action": "Inquadratura stretta sul suo volto mentre osserva qualcosa o sorride, con rami e luci filtranti alle spalle; fai una micro-rotazione laterale per far girare lo sfocato dietro di lui.",
+          "tip": "Verifica che SteadyShot sia su Manuale 58mm, attiva Focus Peaking Rosso e chiedigli di restare un attimo fermo (es. mentre mangia una merenda) per mettere a fuoco con precisione.",
+          "done": false,
+          "notes": ""
+        },
+        {
+          "id": "imp_1795891692904_5",
+          "title": "6. Rientro Mano nella Mano (Chiusura Zoom-Out)",
+          "lens": "16-50mm II",
+          "anim_type": "zoom_out",
+          "format": "4K 25p",
+          "shutter": "1/50",
+          "aperture": "F5.6",
+          "iso": "800",
+          "meter": "+0.7",
+          "profile": "PP8 S-Log3",
+          "nd": "Nessuno",
+          "stabilization": "ACTIVE",
+          "focus": "AF-C Eye-AF",
+          "focal": "50mm -> 16mm",
+          "action": "Parti stretto a 50mm sulle vostre mani intrecciate o sui suoi passi lungo il vialetto del ritorno, allargando lentamente fino a 16mm mentre vi allontanate verso casa.",
+          "tip": "Usa la leva zoom sul corpo/barilotto del 16-50mm II a velocità lenta costante: la compensazione Focus Breathing della A6700 manterrà l'inquadratura pulita senza scatti.",
+          "done": false,
+          "notes": ""
+        }
+      ]
+    },
     {
       "id": "proj_default_corredo",
       "title": "Dettagli in Movimento (Test Corredo)",
       "subtitle": "6 scene complete per testare 16-50mm II, Sigma 30mm + ND e Helios 44M",
       "createdAt": "2026-11-28T18:40:00.000Z",
       "checklist": [
-        { "id": "c1", "text": "Scheda Lexar Silver Pro 64GB UHS-II V60 formattata in camera", "sub": "Codec: XAVC S / HS 4K 10-bit 4:2:2 (NO XAVC S-I All-Intra)", "done": false },
-        { "id": "c2", "text": "Profilo Colore impostato: PP8 (S-Log3 ISO 800) o PP11 (S-Cinetone)", "sub": "Bilanciamento bianchi manuale (es. 5600K) — no Auto WB", "done": false },
-        { "id": "c3", "text": "Zebre attive (94+ per S-Log3 / 100+ per S-Cinetone)", "sub": "Gamma Display Assist ON se giri in S-Log3", "done": false },
-        { "id": "c4", "text": "Filtro K&F Concept Nano-Xcel 52mm ND2-32 montato su Sigma 30mm", "sub": "Verifica regola 180°: 1/50s (25p) o 1/100s (50p) a f/1.4", "done": false },
-        { "id": "c5", "text": "Compensazione Focus Breathing ON (per Sony 16-50mm II)", "sub": "SteadyShot Active pronto per riprese a mano libera", "done": false },
-        { "id": "c6", "text": "Setup Helios 44M: Peaking Rosso/Giallo + Magnifier + IBIS 58mm", "sub": "Ricorda di passare SteadyShot su Manuale 58mm quando monti l'M42", "done": false },
-        { "id": "c7", "text": "Batteria NP-FZ100 carica + pulizia lenti & filtro ND", "sub": "Modalità Aereo ON per risparmiare batteria sul campo", "done": false }
+        {
+          "id": "c1",
+          "text": "Scheda Lexar Silver Pro 64GB UHS-II V60 formattata in camera",
+          "sub": "Codec: XAVC S / HS 4K 10-bit 4:2:2 (NO XAVC S-I All-Intra)",
+          "done": false
+        },
+        {
+          "id": "c2",
+          "text": "Profilo Colore impostato: PP8 (S-Log3 ISO 800) o PP11 (S-Cinetone)",
+          "sub": "Bilanciamento bianchi manuale (es. 5600K) — no Auto WB",
+          "done": false
+        },
+        {
+          "id": "c3",
+          "text": "Zebre attive (94+ per S-Log3 / 100+ per S-Cinetone)",
+          "sub": "Gamma Display Assist ON se giri in S-Log3",
+          "done": false
+        },
+        {
+          "id": "c4",
+          "text": "Filtro K&F Concept Nano-Xcel 52mm ND2-32 montato su Sigma 30mm",
+          "sub": "Verifica regola 180°: 1/50s (25p) o 1/100s (50p) a f/1.4",
+          "done": false
+        },
+        {
+          "id": "c5",
+          "text": "Compensazione Focus Breathing ON (per Sony 16-50mm II)",
+          "sub": "SteadyShot Active pronto per riprese a mano libera",
+          "done": false
+        },
+        {
+          "id": "c6",
+          "text": "Setup Helios 44M: Peaking Rosso/Giallo + Magnifier + IBIS 58mm",
+          "sub": "Ricorda di passare SteadyShot su Manuale 58mm quando monti l'M42",
+          "done": false
+        },
+        {
+          "id": "c7",
+          "text": "Batteria NP-FZ100 carica + pulizia lenti & filtro ND",
+          "sub": "Modalità Aereo ON per risparmiare batteria sul campo",
+          "done": false
+        }
       ],
       "scenes": [
         {
